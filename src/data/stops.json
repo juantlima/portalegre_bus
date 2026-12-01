@@ -1,0 +1,19 @@
+[
+  { "id": "zona-industrial", "name": "Zona Industrial" },
+  { "id": "assentos", "name": "Bairro dos Assentos" },
+  { "id": "terminal", "name": "Terminal Rodoviário" },
+  { "id": "rossio", "name": "Rossio" },
+  { "id": "mercado", "name": "Mercado Municipal" },
+  { "id": "parque", "name": "Parque Miguel Bombarda" },
+  { "id": "hospital", "name": "Hospital" },
+  { "id": "bonfim", "name": "Bonfim" },
+  { "id": "se", "name": "Sé Catedral" },
+  { "id": "praca-republica", "name": "Praça da República" },
+  { "id": "corredoura", "name": "Corredoura" },
+  { "id": "piscinas", "name": "Piscinas Municipais" },
+  { "id": "politecnico", "name": "Politécnico (Campus)" },
+  { "id": "atalaiao", "name": "Atalaião" },
+  { "id": "fontedeira", "name": "Fontedeira" },
+  { "id": "estadio", "name": "Estádio Municipal" },
+  { "id": "quinta-saude", "name": "Quinta da Saúde" }
+]

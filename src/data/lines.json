@@ -1,0 +1,127 @@
+[
+  {
+    "id": "1",
+    "name": "Linha 1",
+    "description": "Zona Industrial ↔ Hospital",
+    "color": "#1f6feb",
+    "textColor": "#ffffff",
+    "patterns": [
+      {
+        "id": "1-ida",
+        "headsign": "Hospital",
+        "stops": [
+          { "stop": "zona-industrial", "min": 0 },
+          { "stop": "assentos", "min": 4 },
+          { "stop": "terminal", "min": 8 },
+          { "stop": "rossio", "min": 12 },
+          { "stop": "mercado", "min": 15 },
+          { "stop": "parque", "min": 18 },
+          { "stop": "hospital", "min": 23 }
+        ],
+        "schedule": {
+          "uteis": ["06:50", "07:20", "07:50", "08:20", "08:50", "09:20", "09:50", "10:20", "10:50", "11:20", "11:50", "12:20", "12:50", "13:20", "13:50", "14:20", "14:50", "15:20", "15:50", "16:20", "16:50", "17:20", "17:50", "18:20", "18:50", "19:20", "19:50", "20:20"],
+          "fds": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"]
+        }
+      },
+      {
+        "id": "1-volta",
+        "headsign": "Zona Industrial",
+        "stops": [
+          { "stop": "hospital", "min": 0 },
+          { "stop": "parque", "min": 5 },
+          { "stop": "mercado", "min": 8 },
+          { "stop": "rossio", "min": 11 },
+          { "stop": "terminal", "min": 15 },
+          { "stop": "assentos", "min": 19 },
+          { "stop": "zona-industrial", "min": 23 }
+        ],
+        "schedule": {
+          "uteis": ["07:20", "07:50", "08:20", "08:50", "09:20", "09:50", "10:20", "10:50", "11:20", "11:50", "12:20", "12:50", "13:20", "13:50", "14:20", "14:50", "15:20", "15:50", "16:20", "16:50", "17:20", "17:50", "18:20", "18:50", "19:20", "19:50", "20:20", "20:50"],
+          "fds": ["08:40", "09:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40", "17:40", "18:40", "19:40"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Linha 2",
+    "description": "Bonfim ↔ Politécnico",
+    "color": "#d1242f",
+    "textColor": "#ffffff",
+    "patterns": [
+      {
+        "id": "2-ida",
+        "headsign": "Politécnico",
+        "stops": [
+          { "stop": "bonfim", "min": 0 },
+          { "stop": "se", "min": 4 },
+          { "stop": "praca-republica", "min": 7 },
+          { "stop": "corredoura", "min": 10 },
+          { "stop": "rossio", "min": 13 },
+          { "stop": "piscinas", "min": 18 },
+          { "stop": "politecnico", "min": 22 }
+        ],
+        "schedule": {
+          "uteis": ["07:10", "07:50", "08:30", "09:10", "09:50", "10:30", "11:10", "11:50", "12:30", ["13:10", null, "13:16", "13:19", "13:22", "13:27", "13:31"], "13:50", "14:30", "15:10", "15:50", "16:30", "17:10", "17:50", "18:30", "19:10"],
+          "fds": ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00"]
+        }
+      },
+      {
+        "id": "2-volta",
+        "headsign": "Bonfim",
+        "stops": [
+          { "stop": "politecnico", "min": 0 },
+          { "stop": "piscinas", "min": 4 },
+          { "stop": "rossio", "min": 9 },
+          { "stop": "corredoura", "min": 12 },
+          { "stop": "praca-republica", "min": 15 },
+          { "stop": "se", "min": 18 },
+          { "stop": "bonfim", "min": 22 }
+        ],
+        "schedule": {
+          "uteis": ["07:40", "08:20", "09:00", "09:40", "10:20", "11:00", "11:40", "12:20", "13:00", "13:40", "14:20", "15:00", "15:40", "16:20", "17:00", "17:40", "18:20", "19:00", "19:40"],
+          "fds": ["09:40", "11:10", "12:40", "14:10", "15:40", "17:10", "18:40"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Linha 3",
+    "description": "Atalaião ↔ Quinta da Saúde",
+    "color": "#1a7f37",
+    "textColor": "#ffffff",
+    "patterns": [
+      {
+        "id": "3-ida",
+        "headsign": "Quinta da Saúde",
+        "stops": [
+          { "stop": "atalaiao", "min": 0 },
+          { "stop": "fontedeira", "min": 5 },
+          { "stop": "terminal", "min": 11 },
+          { "stop": "estadio", "min": 15 },
+          { "stop": "quinta-saude", "min": 20 }
+        ],
+        "schedule": {
+          "uteis": ["06:45", "07:45", "08:45", "09:45", "10:45", "11:45", "12:45", "13:45", "14:45", "15:45", "16:45", "17:45", "18:45", "19:45"],
+          "fds": ["08:30", "11:30", "14:30", "17:30"]
+        }
+      },
+      {
+        "id": "3-volta",
+        "headsign": "Atalaião",
+        "stops": [
+          { "stop": "quinta-saude", "min": 0 },
+          { "stop": "estadio", "min": 5 },
+          { "stop": "terminal", "min": 9 },
+          { "stop": "fontedeira", "min": 15 },
+          { "stop": "atalaiao", "min": 20 }
+        ],
+        "schedule": {
+          "uteis": ["07:15", "08:15", "09:15", "10:15", "11:15", "12:15", "13:15", "14:15", "15:15", "16:15", "17:15", "18:15", "19:15", "20:15"],
+          "fds": ["09:00", "12:00", "15:00", "18:00"]
+        }
+      }
+    ]
+  }
+]
