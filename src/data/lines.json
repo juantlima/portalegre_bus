@@ -339,6 +339,7 @@
         "id": "azul",
         "headsign": "Circular (volta ao Hospital)",
         "note": "Percurso: Navio, Av. Alexandre Herculano, Av. Liberdade Ocidental, Rua 1.º de Maio, Semeador, Rua de Elvas, Lg. Serpa Pinto, Rossio e Av. Liberdade Oriental. O horário só indica as partidas do Hospital.",
+        "via": ["navio", "rua-1-maio", "semeador", "rossio"],
         "stops": [
           { "stop": "hospital" }
         ],

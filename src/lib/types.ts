@@ -27,6 +27,8 @@ export interface PatternData {
   headsign: string
   /** informação extra mostrada ao utilizador (ex.: percurso sem horas por paragem) */
   note?: string
+  /** paragens por onde passa mas sem horas no horário (ex.: Linha Azul) */
+  via?: StopId[]
   stops: PatternStopData[]
   /** chave = tipo de dia; vários tipos com o mesmo horário separados por vírgula: "sab,dom" */
   schedule: Record<string, ScheduleEntry[]>

@@ -7,8 +7,9 @@ import { dayInfo } from '../lib/calendar'
 import { addDays, formatLongDate, relativeDayLabel, type ISODate } from '../lib/dates'
 import { network } from '../lib/network'
 import { planJourneys, type Journey } from '../lib/planner'
+import { canReach, untimedRoutesAt } from '../lib/routes'
 import { DAY, formatDuration, formatTime, parseTime } from '../lib/time'
-import type { StopId } from '../lib/types'
+import type { ServiceId, StopId } from '../lib/types'
 
 interface Props {
   from: StopId | null
@@ -81,10 +82,8 @@ export function PlanView({ from, to, onFrom, onTo }: Props) {
 
       {(!from || !to) && <p className="hint">Escolhe a origem e o destino para ver as melhores ligações, com ou sem transbordo.</p>}
 
-      {from && to && journeys.length === 0 && (
-        <div className="card notice">
-          <p>Não encontrámos ligações a partir desta hora. Experimenta outro dia ou hora.</p>
-        </div>
+      {from && to && from !== to && journeys.length === 0 && (
+        <NoJourney from={from} to={to} service={info.service} minutes={minutes} onFrom={onFrom} onTo={onTo} />
       )}
 
       {journeys.length > 0 && (
@@ -181,5 +180,88 @@ function JourneyCard({ journey, defaultOpen }: { journey: Journey; defaultOpen: 
         </ol>
       </details>
     </li>
+  )
+}
+
+function NoJourney({
+  from,
+  to,
+  service,
+  minutes,
+  onFrom,
+  onTo,
+}: {
+  from: StopId
+  to: StopId
+  service: ServiceId
+  minutes: number
+  onFrom: (id: StopId | null) => void
+  onTo: (id: StopId | null) => void
+}) {
+  const name = (id: StopId) => network.stopsById.get(id)?.name ?? id
+
+  if (canReach(network, from, to)) {
+    return (
+      <div className="card notice">
+        <p>Não há mais ligações a partir desta hora (nem no dia seguinte). Experimenta outro dia ou hora.</p>
+      </div>
+    )
+  }
+
+  // carreiras sem horas por paragem (ex.: Linha Azul) na origem ou no destino
+  const atTo = untimedRoutesAt(network, to).filter((r) => r.origin === to)
+  const atFrom = untimedRoutesAt(network, from).filter((r) => r.origin === from)
+  const routes = [...atTo, ...atFrom.filter((r) => !atTo.includes(r))]
+
+  return (
+    <div className="card notice">
+      <p>
+        Não há nenhuma carreira com horário completo que ligue <strong>{name(from)}</strong> a <strong>{name(to)}</strong>.
+      </p>
+      {routes.map(({ line, pattern, origin }) => {
+        const departures = (network.tripsByService.get(service) ?? [])
+          .filter((t) => t.line === line && t.patternId === pattern.id)
+          .map((t) => t.stopTimes[0].time)
+          .sort((a, b) => a - b)
+        const via = (pattern.via ?? []).filter((v) => v !== from && v !== to)
+        const goingTo = origin === to
+        return (
+          <div key={pattern.id} className="untimed">
+            <p>
+              <LineBadge line={line} size="sm" /> <strong>{line.name}</strong> vai ao {name(origin)}, mas o horário só
+              indica as partidas do {name(origin)}:
+            </p>
+            {departures.length > 0 ? (
+              <p className="untimed__times">
+                {departures.map((t) => (
+                  <span key={t} className={t < minutes ? 'untimed__time is-past' : 'untimed__time'}>
+                    {formatTime(t)}
+                  </span>
+                ))}
+              </p>
+            ) : (
+              <p className="untimed__times">Não tem partidas neste tipo de dia.</p>
+            )}
+            {pattern.note && <p className="untimed__note">{pattern.note}</p>}
+            {via.length > 0 && (
+              <>
+                <p>
+                  {goingTo
+                    ? `Podes ir até uma destas paragens e apanhar lá a ${line.name}:`
+                    : `Apanha a ${line.name} no ${name(origin)} e sai numa destas paragens; depois planeia o resto:`}
+                </p>
+                <div className="chips">
+                  {via.map((v) => (
+                    <button key={v} type="button" className="btn btn--chip" onClick={() => (goingTo ? onTo(v) : onFrom(v))}>
+                      {goingTo ? `Planear até ${name(v)}` : `Planear a partir de ${name(v)}`}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )
+      })}
+    </div>
   )
 }

@@ -106,3 +106,13 @@ describe('planeador', () => {
     expect(list[0].dep).toBeLessThan(list[1].dep)
   })
 })
+
+describe('carreiras sem horas por paragem', () => {
+  it('sabe que o Hospital só se alcança pela Linha Azul', async () => {
+    const { canReach, untimedRoutesAt } = await import('./routes')
+    expect(canReach(network, 'atalaiao', 'hospital')).toBe(false)
+    expect(canReach(network, 'atalaiao', 'rossio')).toBe(true)
+    expect(untimedRoutesAt(network, 'hospital').map((r) => r.line.id)).toEqual(['Azul'])
+    expect(untimedRoutesAt(network, 'rossio').map((r) => r.origin)).toEqual(['hospital'])
+  })
+})

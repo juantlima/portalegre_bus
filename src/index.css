@@ -876,3 +876,58 @@ button {
 .notice--info .line-badge {
   vertical-align: middle;
 }
+
+.untimed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.untimed .line-badge {
+  vertical-align: middle;
+}
+
+.untimed__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.untimed__time {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.untimed__time.is-past {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.untimed__note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn--chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.9rem;
+}

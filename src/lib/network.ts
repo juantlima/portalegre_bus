@@ -53,6 +53,12 @@ export function buildNetwork(stops: Stop[], lines: Line[], calendar: CalendarDat
         if (!served.includes(line)) linesByStop.set(ps.stop, [...served, line])
       })
 
+      for (const v of pattern.via ?? []) {
+        if (!stopsById.has(v)) errors.push(`${where}: paragem desconhecida "${v}" em via`)
+        const served = linesByStop.get(v) ?? []
+        if (!served.includes(line)) linesByStop.set(v, [...served, line])
+      }
+
       for (const [key, entries] of Object.entries(pattern.schedule)) {
         for (const service of key.split(',').map((k) => k.trim())) {
           if (!calendar.services[service]) {

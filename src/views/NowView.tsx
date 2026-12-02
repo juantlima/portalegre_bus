@@ -6,6 +6,7 @@ import { dayInfo, type DayInfo } from '../lib/calendar'
 import { addDays, formatLongDate, relativeDayLabel } from '../lib/dates'
 import { hasDirectConnection, nextDepartures, type Departure } from '../lib/departures'
 import { network } from '../lib/network'
+import { untimedRoutesAt } from '../lib/routes'
 import { DAY, formatCountdown, formatDuration, formatTime } from '../lib/time'
 import type { StopId } from '../lib/types'
 
@@ -27,9 +28,7 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
   const direct = from && to ? hasDirectConnection(network, from, to) : true
   // carreiras que só têm horas de partida (ex.: Linha Azul) mostram o percurso em texto
   const notes = from
-    ? (network.linesByStop.get(from) ?? []).flatMap((line) =>
-        line.patterns.filter((p) => p.note && p.stops.some((s) => s.stop === from)).map((p) => ({ line, note: p.note! })),
-      )
+    ? untimedRoutesAt(network, from).flatMap(({ line, pattern }) => (pattern.note ? [{ line, note: pattern.note }] : []))
     : []
   const fromName = from ? network.stopsById.get(from)?.name : null
   const toName = to ? network.stopsById.get(to)?.name : null
