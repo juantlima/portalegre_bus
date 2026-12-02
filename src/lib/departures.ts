@@ -37,7 +37,9 @@ export function nextDepartures(net: Network, q: DepartureQuery): Departure[] {
     const service = dayInfo(serviceDate, net.calendar).service
     for (const trip of net.tripsByService.get(service) ?? []) {
       const st = trip.stopTimes
-      for (let i = 0; i < st.length - 1; i++) {
+      // a última paragem é chegada, não partida (exceto viagens só com a hora de partida)
+      const lastDeparture = st.length === 1 ? 0 : st.length - 2
+      for (let i = 0; i <= lastDeparture; i++) {
         if (st[i].stop !== q.from) continue
         const departAt = offset * DAY + st[i].time
         if (departAt < q.minutes) continue
@@ -60,8 +62,17 @@ export function nextDepartures(net: Network, q: DepartureQuery): Departure[] {
     if (offset >= 0 && out.length >= limit) break
   }
 
-  out.sort((a, b) => a.departAt - b.departAt || (a.arriveAt ?? 0) - (b.arriveAt ?? 0))
-  return out.slice(0, limit)
+  // carreiras circulares passam duas vezes na mesma paragem: se o mesmo autocarro
+  // chega ao destino à mesma hora, mostra só a partida mais tarde (a viagem mais curta)
+  const best = new Map<string, Departure>()
+  for (const d of out) {
+    const key = to ? `${d.trip.id}@${d.serviceDate}>${d.arriveAt}` : `${d.trip.id}@${d.serviceDate}#${d.departAt}`
+    const prev = best.get(key)
+    if (!prev || d.departAt > prev.departAt) best.set(key, d)
+  }
+  return [...best.values()]
+    .sort((a, b) => a.departAt - b.departAt || (a.arriveAt ?? 0) - (b.arriveAt ?? 0))
+    .slice(0, limit)
 }
 
 /** Há alguma linha que ligue diretamente as duas paragens (em qualquer dia)? */

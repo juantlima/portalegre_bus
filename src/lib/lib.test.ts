@@ -7,6 +7,10 @@ import { planJourneys } from './planner'
 import { formatTime, parseTime } from './time'
 
 const cal = network.calendar
+const at = (t: string) => parseTime(t)
+const WED = '2026-12-02'
+const SAT = '2026-12-05'
+const SUN = '2026-12-06'
 
 describe('dados', () => {
   it('não têm erros', () => {
@@ -19,10 +23,11 @@ describe('calendário', () => {
     expect(easterSunday(2026)).toBe('2026-04-05')
     expect(easterSunday(2027)).toBe('2027-03-28')
   })
-  it('usa horário de feriado e fim de semana', () => {
-    expect(dayInfo('2026-12-01', cal)).toMatchObject({ service: 'fds', holiday: 'Restauração da Independência' })
-    expect(dayInfo('2026-12-02', cal).service).toBe('uteis')
-    expect(dayInfo('2026-12-05', cal).service).toBe('fds')
+  it('escolhe o tipo de dia', () => {
+    expect(dayInfo('2026-12-01', cal)).toMatchObject({ service: 'dom', holiday: 'Restauração da Independência' })
+    expect(dayInfo(WED, cal).service).toBe('uteis')
+    expect(dayInfo(SAT, cal).service).toBe('sab')
+    expect(dayInfo(SUN, cal).service).toBe('dom')
     expect(dayInfo('2026-05-23', cal).holiday).toBe('Feriado Municipal de Portalegre')
     expect(dayInfo('2026-06-04', cal).holiday).toBe('Corpo de Deus')
   })
@@ -40,46 +45,63 @@ describe('horas', () => {
 })
 
 describe('próximos autocarros', () => {
-  it('encontra o próximo direto', () => {
-    const [d] = nextDepartures(network, { from: 'rossio', to: 'hospital', date: '2026-12-02', minutes: parseTime('09:00') })
-    expect(d.trip.line.id).toBe('1')
-    expect(formatTime(d.departAt)).toBe('09:02')
-    expect(formatTime(d.arriveAt!)).toBe('09:13')
+  it('encontra o próximo direto (Carreira 2, dia útil)', () => {
+    const [d, d2] = nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: WED, minutes: at('08:50') })
+    expect(d.trip.line.id).toBe('2')
+    expect([formatTime(d.departAt), formatTime(d.arriveAt!)]).toEqual(['09:00', '09:20'])
+    expect(formatTime(d2.departAt)).toBe('09:15')
   })
-  it('respeita a direção', () => {
-    const list = nextDepartures(network, { from: 'hospital', to: 'rossio', date: '2026-12-02', minutes: 0 })
-    expect(list.every((d) => d.trip.headsign === 'Zona Industrial')).toBe(true)
+  it('o Campus IPP só tem serviço ao sábado no fim de semana', () => {
+    const [sab] = nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: SAT, minutes: at('08:00') })
+    expect([formatTime(sab.departAt), formatTime(sab.arriveAt!)]).toEqual(['09:00', '09:16'])
+    const [dom] = nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: SUN, minutes: at('08:00') })
+    expect(dom.serviceDate).toBe('2026-12-07')
+    // ao domingo a Carreira 2 termina na Zona Industrial
+    const [zi] = nextDepartures(network, { from: 'atalaiao', to: 'zona-industrial', date: SUN, minutes: at('08:00') })
+    expect(zi.trip.headsign).toBe('Zona Industrial')
+  })
+  it('o destino é a última paragem onde a viagem passa', () => {
+    const list = nextDepartures(network, { from: 'atalaiao', date: WED, minutes: at('22:40'), limit: 1 })
+    expect(formatTime(list[0].departAt)).toBe('22:45')
+    expect(list[0].trip.headsign).toBe('Oficinas Municipais')
+  })
+  it('em carreiras circulares escolhe a passagem mais curta', () => {
+    const list = nextDepartures(network, { from: 'navio', to: 'tarro', date: WED, minutes: at('06:30') })
+    const c13 = list.find((d) => d.trip.line.id === '13')!
+    expect([formatTime(c13.departAt), formatTime(c13.arriveAt!)]).toEqual(['06:53', '06:55'])
+  })
+  it('mostra as partidas da Linha Azul no Hospital', () => {
+    const list = nextDepartures(network, { from: 'hospital', date: WED, minutes: at('08:00'), limit: 2 })
+    expect(list.map((d) => formatTime(d.departAt))).toEqual(['08:30', '08:50'])
   })
   it('passa para o dia seguinte quando acabam', () => {
-    const [d] = nextDepartures(network, { from: 'rossio', to: 'hospital', date: '2026-12-02', minutes: parseTime('23:00') })
+    const [d] = nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: WED, minutes: at('23:00') })
     expect(d.serviceDate).toBe('2026-12-03')
   })
-  it('salta paragens onde a viagem não passa', () => {
-    const list = nextDepartures(network, { from: 'se', date: '2026-12-02', minutes: parseTime('13:00'), limit: 2 })
-    expect(list.map((d) => formatTime(d.departAt))).not.toContain('13:14')
-  })
   it('deteta ligação direta', () => {
-    expect(hasDirectConnection(network, 'rossio', 'hospital')).toBe(true)
-    expect(hasDirectConnection(network, 'atalaiao', 'politecnico')).toBe(false)
+    expect(hasDirectConnection(network, 'atalaiao', 'campus-ipp')).toBe(true)
+    expect(hasDirectConnection(network, 'esc-sao-lourenco', 'campus-ipp')).toBe(false)
   })
 })
 
 describe('planeador', () => {
   it('faz transbordos', () => {
-    const [j] = planJourneys(network, { from: 'atalaiao', to: 'politecnico', date: '2026-12-02', minutes: parseTime('08:00') })
-    expect(j.legs.map((l) => l.trip.line.id)).toEqual(['3', '1', '2'])
-    expect(j.transfers).toBe(2)
+    const [j] = planJourneys(network, { from: 'rossio', to: 'campus-ipp', date: WED, minutes: at('09:00') })
+    expect(j.transfers).toBeGreaterThan(0)
     for (let i = 1; i < j.legs.length; i++) {
       expect(j.legs[i].dep - j.legs[i - 1].arr).toBeGreaterThanOrEqual(cal.minTransferMinutes)
       expect(j.legs[i].from).toBe(j.legs[i - 1].to)
     }
+    expect(j.legs[0].from).toBe('rossio')
+    expect(j.legs.at(-1)!.to).toBe('campus-ipp')
   })
   it('prefere a viagem direta', () => {
-    const [j] = planJourneys(network, { from: 'terminal', to: 'hospital', date: '2026-12-02', minutes: parseTime('10:00') })
+    const [j] = planJourneys(network, { from: 'atalaiao', to: 'campus-ipp', date: WED, minutes: at('09:00') })
     expect(j.transfers).toBe(0)
+    expect(formatTime(j.dep)).toBe('09:00')
   })
   it('devolve várias opções por ordem', () => {
-    const list = planJourneys(network, { from: 'bonfim', to: 'hospital', date: '2026-12-02', minutes: parseTime('07:00'), count: 3 })
+    const list = planJourneys(network, { from: 'tarro', to: 'zona-industrial', date: WED, minutes: at('07:00'), count: 3 })
     expect(list).toHaveLength(3)
     expect(list[0].dep).toBeLessThan(list[1].dep)
   })

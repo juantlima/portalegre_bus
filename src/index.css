@@ -867,3 +867,12 @@ button {
 .tabbar__item[aria-current='page'] {
   color: var(--accent);
 }
+
+.notice--info p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.notice--info .line-badge {
+  vertical-align: middle;
+}

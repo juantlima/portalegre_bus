@@ -4,9 +4,9 @@ Site (pensado para telemóvel) para usar os autocarros urbanos de Portalegre sem
 
 - **Agora**: escolhes a paragem onde estás (e, se quiseres, o destino) e vês os próximos autocarros a partir da hora atual, com contagem decrescente.
 - **Planear**: escolhes origem, destino, dia e hora, e o site mostra as melhores ligações, **incluindo transbordos** entre linhas.
-- **Linhas**: a tabela de horários de cada linha, por sentido e tipo de dia, com o próximo autocarro destacado.
+- **Carreiras**: a tabela de horários de cada carreira, por sentido e tipo de dia, com o próximo autocarro destacado.
 
-> ⚠️ Os horários e as paragens atuais são **fictícios**, servem só para desenvolver o site.
+> Horários das carreiras urbanas da SMAT Portalegre, em vigor a partir de 15 de setembro de 2026.
 
 ## Como correr
 
@@ -41,7 +41,7 @@ Tudo está em `src/data/`:
 | Ficheiro | O que tem |
 | --- | --- |
 | `stops.json` | Lista de paragens (`id` + nome) |
-| `lines.json` | Linhas, percursos (sentidos) e horários |
+| `lines.json` | Carreiras, percursos e horários |
 | `calendar.json` | Tipos de dia, feriados extra, tempo mínimo de transbordo |
 
 Quando corres `npm run dev`, se algum ficheiro tiver um erro (paragem que não existe, horas fora de ordem…) aparece uma caixa vermelha no topo do site a explicar o problema. O `npm test` também falha nesse caso.
@@ -54,51 +54,55 @@ Quando corres `npm run dev`, se algum ficheiro tiver um erro (paragem que não e
 
 O `id` é um nome curto, sem espaços nem acentos, usado nos outros ficheiros. O `name` é o que aparece no site. Uma paragem partilhada por várias linhas (onde se faz transbordo) tem de usar **o mesmo `id`** em todas elas.
 
-### Linhas e horários (`lines.json`)
+### Carreiras e horários (`lines.json`)
 
-Cada linha tem um ou mais **percursos** (normalmente ida e volta):
+Cada carreira tem um ou mais **percursos** (ida, volta, ou percursos diferentes em dias diferentes). Cada viagem é escrita **como uma linha da tabela da Câmara**: uma hora por paragem, pela ordem do percurso, com `null` onde a tabela tem "-".
 
 ```json
 {
-  "id": "1",
-  "name": "Linha 1",
-  "description": "Zona Industrial ↔ Hospital",
-  "color": "#1f6feb",
+  "id": "2",
+  "name": "Carreira 2",
+  "description": "Atalaião ↔ Campus IPP",
+  "color": "#c00000",
   "textColor": "#ffffff",
   "patterns": [
     {
-      "id": "1-ida",
-      "headsign": "Hospital",
+      "id": "2-ida",
+      "headsign": "Campus IPP",
       "stops": [
-        { "stop": "zona-industrial", "min": 0 },
-        { "stop": "terminal", "min": 8 },
-        { "stop": "hospital", "min": 23 }
+        { "stop": "atalaiao" },
+        { "stop": "tarro" },
+        { "stop": "liceu" },
+        { "stop": "campus-ipp", "skipOn": ["dom"] }
       ],
       "schedule": {
-        "uteis": ["07:00", "07:30", "08:00"],
-        "fds": ["09:00", "11:00"]
+        "uteis": [
+          ["07:30", "07:32", null, "07:49"]
+        ],
+        "sab,dom": [
+          ["09:00", "09:02", null, "09:16"]
+        ]
       }
     }
   ]
 }
 ```
 
-- `headsign`: o destino que aparece no autocarro ("→ Hospital").
-- `stops`: as paragens por ordem, com `min` = minutos depois de sair da primeira paragem.
-- `schedule`: as horas de partida **da primeira paragem**, para cada tipo de dia (`uteis`, `fds`…). As horas nas outras paragens são calculadas com os `min`.
+- `stops`: as paragens pela ordem da tabela. Nas carreiras circulares a mesma paragem pode aparecer mais do que uma vez.
+- `schedule`: uma lista de viagens por tipo de dia (`uteis`, `sab`, `dom`). Quando o horário é igual em vários tipos de dia, separa-os por vírgula: `"sab,dom"`.
+- `skipOn`: tipos de dia em que o autocarro **não passa** nessa paragem. Por exemplo, o Campus IPP ao fim de semana "só vai nos sábados", por isso tem `"skipOn": ["dom"]`.
+- `headsign`: nome do sentido, mostrado no ecrã Carreiras. O destino que aparece em cada viagem ("→ Zona Industrial") é calculado automaticamente: é a última paragem onde essa viagem passa.
+- `note`: texto que aparece no site (usado na Linha Azul, que só tem as horas de partida do Hospital).
+- Horas depois da meia-noite podem ser escritas como `"24:15"`.
 
-Se uma viagem não segue os tempos normais (por exemplo, não passa numa paragem ou demora mais), escreve a hora de **cada** paragem, como numa tabela, com `null` onde não passa:
+Se uma tabela só der a hora de partida e os minutos até cada paragem forem sempre iguais, também podes usar o formato curto: `"min"` em cada paragem (minutos desde a primeira) e só a hora de partida em cada viagem, ex.: `"uteis": ["07:00", "07:30"]`.
 
-```json
-"uteis": ["07:00", ["13:10", null, "13:35"], "14:00"]
-```
-
-Viagens depois da meia-noite podem usar `"24:15"`, `"25:00"`, etc.
+Os horários atuais foram passados à mão do PDF da SMAT "em vigor a partir de 15 de setembro de 2026". Se encontrares uma hora errada, procura essa hora em `lines.json` e corrige-a.
 
 ### Tipos de dia e feriados (`calendar.json`)
 
-- `services`: os tipos de dia que existem e o nome que aparece no site.
-- `byWeekday`: que tipo de dia corresponde a cada dia da semana (`mon` = segunda … `sun` = domingo). Se um dia o sábado tiver horário próprio, cria um tipo `sabado` e muda `"sat": "sabado"`.
+- `services`: os tipos de dia que existem e o nome que aparece no site. Atualmente: `uteis`, `sab` (sábados) e `dom` (domingos e feriados). O horário de fim de semana é o mesmo para sábado e domingo (`"sab,dom"`); estão separados só porque o Campus IPP só tem serviço ao sábado.
+- `byWeekday`: que tipo de dia corresponde a cada dia da semana (`mon` = segunda … `sun` = domingo).
 - `holidayService`: horário usado nos feriados.
 - Os **feriados nacionais** (incluindo Sexta-feira Santa, Páscoa e Corpo de Deus) e o **feriado municipal** (`municipalHoliday`, 23 de maio) são calculados automaticamente para qualquer ano.
 - `extraHolidays`: feriados ou tolerâncias de ponto pontuais, ex.: `{ "date": "2027-02-09", "name": "Carnaval" }`.
@@ -124,7 +128,7 @@ O planeador usa o *Connection Scan Algorithm*: procura a chegada mais cedo poss�
 
 ## Próximos passos possíveis
 
-- Horários e paragens reais
+- Confirmar os nomes das paragens e a ordem de algumas (ver notas da transcrição)
 - Mapa com as paragens e "paragem mais próxima de mim" (GPS)
 - Paragens favoritas
 - Funcionar sem internet (PWA com *service worker*)

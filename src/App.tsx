@@ -10,7 +10,7 @@ import { PlanView } from './views/PlanView'
 const TABS = [
   { id: 'agora', label: 'Agora', Icon: ClockIcon },
   { id: 'planear', label: 'Planear', Icon: RouteIcon },
-  { id: 'linhas', label: 'Linhas', Icon: ListIcon },
+  { id: 'linhas', label: 'Carreiras', Icon: ListIcon },
 ] as const
 
 const validStop = (id: StopId | null) => (id && network.stopsById.has(id) ? id : null)

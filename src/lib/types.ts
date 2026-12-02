@@ -15,15 +15,21 @@ export type ScheduleEntry = string | (string | null)[]
 
 export interface PatternStopData {
   stop: StopId
-  /** minutos desde a partida na primeira paragem */
-  min: number
+  /** minutos desde a partida na primeira paragem (só é preciso quando o horário dá apenas a hora de partida) */
+  min?: number
+  /** tipos de dia em que o autocarro NÃO passa nesta paragem (ex.: ["dom"]) */
+  skipOn?: ServiceId[]
 }
 
 export interface PatternData {
   id: string
+  /** destino do percurso (o destino de cada viagem é a última paragem onde passa) */
   headsign: string
+  /** informação extra mostrada ao utilizador (ex.: percurso sem horas por paragem) */
+  note?: string
   stops: PatternStopData[]
-  schedule: Record<ServiceId, ScheduleEntry[]>
+  /** chave = tipo de dia; vários tipos com o mesmo horário separados por vírgula: "sab,dom" */
+  schedule: Record<string, ScheduleEntry[]>
 }
 
 export interface Line {
@@ -69,4 +75,5 @@ export interface Trip {
   headsign: string
   service: ServiceId
   stopTimes: StopTime[]
+  note?: string
 }

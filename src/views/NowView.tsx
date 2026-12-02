@@ -25,6 +25,12 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
     [from, to, now.date, now.minutes],
   )
   const direct = from && to ? hasDirectConnection(network, from, to) : true
+  // carreiras que só têm horas de partida (ex.: Linha Azul) mostram o percurso em texto
+  const notes = from
+    ? (network.linesByStop.get(from) ?? []).flatMap((line) =>
+        line.patterns.filter((p) => p.note && p.stops.some((s) => s.stop === from)).map((p) => ({ line, note: p.note! })),
+      )
+    : []
   const fromName = from ? network.stopsById.get(from)?.name : null
   const toName = to ? network.stopsById.get(to)?.name : null
 
@@ -39,6 +45,14 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
       {!from && (
         <p className="hint">Escolhe a paragem onde estás para ver os próximos autocarros a partir de agora.</p>
       )}
+
+      {notes.map(({ line, note }) => (
+        <div key={line.id} className="card notice notice--info">
+          <p>
+            <LineBadge line={line} size="sm" /> <strong>{line.name}:</strong> {note}
+          </p>
+        </div>
+      ))}
 
       {from && !direct && (
         <div className="card notice">

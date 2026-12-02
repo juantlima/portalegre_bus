@@ -34,45 +34,56 @@ export function buildNetwork(stops: Stop[], lines: Line[], calendar: CalendarDat
 
   const linesByStop = new Map<StopId, Line[]>()
   const tripsByService = new Map<ServiceId, Trip[]>()
+  const lineIds = new Set<string>()
 
   for (const line of lines) {
+    if (lineIds.has(line.id)) errors.push(`Há duas linhas com o id "${line.id}"`)
+    lineIds.add(line.id)
     for (const pattern of line.patterns) {
-      const where = `Linha ${line.id}, percurso ${pattern.id}`
+      const where = `${line.name}, percurso ${pattern.id}`
 
       pattern.stops.forEach((ps, i) => {
         if (!stopsById.has(ps.stop)) errors.push(`${where}: paragem desconhecida "${ps.stop}"`)
-        if (i > 0 && ps.min < pattern.stops[i - 1].min)
+        const prev = pattern.stops[i - 1]
+        if (prev?.min !== undefined && ps.min !== undefined && ps.min < prev.min)
           errors.push(`${where}: os minutos têm de aumentar ao longo do percurso (paragem "${ps.stop}")`)
+        for (const sv of ps.skipOn ?? [])
+          if (!calendar.services[sv]) errors.push(`${where}: tipo de dia "${sv}" em skipOn não existe em calendar.json`)
         const served = linesByStop.get(ps.stop) ?? []
         if (!served.includes(line)) linesByStop.set(ps.stop, [...served, line])
       })
 
-      for (const [service, entries] of Object.entries(pattern.schedule)) {
-        if (!calendar.services[service]) {
-          errors.push(`${where}: tipo de dia "${service}" não existe em calendar.json`)
-          continue
-        }
-        const list = tripsByService.get(service) ?? []
-        entries.forEach((entry, k) => {
-          try {
-            const stopTimes = toStopTimes(entry, pattern.stops)
-            for (let i = 1; i < stopTimes.length; i++) {
-              if (stopTimes[i].time < stopTimes[i - 1].time) throw new Error('horas fora de ordem')
-            }
-            if (stopTimes.length < 2) throw new Error('precisa de pelo menos 2 paragens')
-            list.push({
-              id: `${pattern.id}:${service}:${k}`,
-              line,
-              patternId: pattern.id,
-              headsign: pattern.headsign,
-              service,
-              stopTimes,
-            })
-          } catch (e) {
-            errors.push(`${where}, ${service}, entrada ${k + 1}: ${(e as Error).message}`)
+      for (const [key, entries] of Object.entries(pattern.schedule)) {
+        for (const service of key.split(',').map((k) => k.trim())) {
+          if (!calendar.services[service]) {
+            errors.push(`${where}: tipo de dia "${service}" não existe em calendar.json`)
+            continue
           }
-        })
-        tripsByService.set(service, list)
+          const list = tripsByService.get(service) ?? []
+          entries.forEach((entry, k) => {
+            try {
+              const stopTimes = toStopTimes(entry, pattern.stops, service)
+              for (let i = 1; i < stopTimes.length; i++) {
+                if (stopTimes[i].time < stopTimes[i - 1].time) throw new Error('horas fora de ordem')
+              }
+              if (stopTimes.length === 0) throw new Error('não tem nenhuma hora')
+              const last = stopTimes[stopTimes.length - 1].stop
+              list.push({
+                id: `${pattern.id}:${service}:${k}`,
+                line,
+                patternId: pattern.id,
+                // o destino real é a última paragem onde esta viagem passa
+                headsign: stopTimes.length > 1 ? (stopsById.get(last)?.name ?? pattern.headsign) : pattern.headsign,
+                service,
+                stopTimes,
+                note: pattern.note,
+              })
+            } catch (e) {
+              errors.push(`${where}, ${service}, entrada ${k + 1} (${describe(entry)}): ${(e as Error).message}`)
+            }
+          })
+          tripsByService.set(service, list)
+        }
       }
     }
   }
@@ -89,16 +100,26 @@ export function buildNetwork(stops: Stop[], lines: Line[], calendar: CalendarDat
   }
 }
 
-function toStopTimes(entry: ScheduleEntry, stops: PatternStopData[]): StopTime[] {
+function describe(entry: ScheduleEntry) {
+  return typeof entry === 'string' ? entry : (entry.find((t) => t !== null) ?? '?')
+}
+
+function toStopTimes(entry: ScheduleEntry, stops: PatternStopData[], service: ServiceId): StopTime[] {
+  const skip = (s: PatternStopData) => s.skipOn?.includes(service) ?? false
   if (typeof entry === 'string') {
     const start = parseTime(entry)
-    return stops.map((s) => ({ stop: s.stop, time: start + s.min }))
+    return stops
+      .filter((s) => !skip(s))
+      .map((s) => {
+        if (s.min === undefined) throw new Error(`falta "min" na paragem "${s.stop}"`)
+        return { stop: s.stop, time: start + s.min }
+      })
   }
   if (entry.length !== stops.length)
     throw new Error(`tem ${entry.length} horas mas o percurso tem ${stops.length} paragens`)
   const out: StopTime[] = []
   entry.forEach((t, i) => {
-    if (t !== null) out.push({ stop: stops[i].stop, time: parseTime(t) })
+    if (t !== null && !skip(stops[i])) out.push({ stop: stops[i].stop, time: parseTime(t) })
   })
   return out
 }

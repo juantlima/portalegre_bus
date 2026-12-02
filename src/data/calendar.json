@@ -2,7 +2,8 @@
   "timezone": "Europe/Lisbon",
   "services": {
     "uteis": { "label": "Dias úteis" },
-    "fds": { "label": "Fins de semana e feriados" }
+    "sab": { "label": "Sábados" },
+    "dom": { "label": "Domingos e feriados" }
   },
   "byWeekday": {
     "mon": "uteis",
@@ -10,13 +11,13 @@
     "wed": "uteis",
     "thu": "uteis",
     "fri": "uteis",
-    "sat": "fds",
-    "sun": "fds"
+    "sat": "sab",
+    "sun": "dom"
   },
-  "holidayService": "fds",
+  "holidayService": "dom",
   "municipalHoliday": "05-23",
   "extraHolidays": [],
   "extraServiceDays": [],
   "minTransferMinutes": 2,
-  "notice": "Horários fictícios — apenas para demonstração."
+  "notice": "Horários SMAT em vigor a partir de 15 de setembro de 2026. Em caso de dúvida, confirma no site da Câmara."
 }
