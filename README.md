@@ -99,6 +99,15 @@ Se uma tabela só der a hora de partida e os minutos até cada paragem forem sem
 
 Os horários atuais foram passados à mão do PDF da SMAT "em vigor a partir de 15 de setembro de 2026". Se encontrares uma hora errada, procura essa hora em `lines.json` e corrige-a.
 
+### Notas da transcrição
+
+Decisões tomadas ao passar o PDF para `lines.json`:
+
+- **Carreira 12**: a paragem sem nome entre a Av. de Badajoz e a Zona Industrial foi considerada como **Oficinas Municipais** (é a paragem que aparece no sentido contrário).
+- **Carreira 2, dias úteis, viagem das 08:30**: o PDF tem 08:38 no Navio e também na Rua 1.º de Maio. Ficou como está no PDF.
+- **Rib. do Baco**: nome abreviado como no PDF.
+- **Linha Azul**: o PDF só tem as horas de partida do Hospital, por isso não entra no planeador de viagens.
+
 ### Tipos de dia e feriados (`calendar.json`)
 
 - `services`: os tipos de dia que existem e o nome que aparece no site. Atualmente: `uteis`, `sab` (sábados) e `dom` (domingos e feriados). O horário de fim de semana é o mesmo para sábado e domingo (`"sab,dom"`); estão separados só porque o Campus IPP só tem serviço ao sábado.
@@ -128,7 +137,6 @@ O planeador usa o *Connection Scan Algorithm*: procura a chegada mais cedo poss�
 
 ## Próximos passos possíveis
 
-- Confirmar os nomes das paragens e a ordem de algumas (ver notas da transcrição)
 - Mapa com as paragens e "paragem mais próxima de mim" (GPS)
 - Paragens favoritas
 - Funcionar sem internet (PWA com *service worker*)
