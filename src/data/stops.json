@@ -1,0 +1,21 @@
+[
+  { "id": "atalaiao", "name": "Atalaião" },
+  { "id": "tarro", "name": "Tarro" },
+  { "id": "liceu", "name": "Liceu" },
+  { "id": "navio", "name": "Navio" },
+  { "id": "rua-1-maio", "name": "Rua 1.º de Maio" },
+  { "id": "semeador", "name": "Semeador" },
+  { "id": "praca-republica", "name": "Praça da República" },
+  { "id": "rib-baco", "name": "Rib. do Baco" },
+  { "id": "assentos", "name": "Assentos" },
+  { "id": "rossio", "name": "Rossio" },
+  { "id": "esc-sao-lourenco", "name": "Escola Secundária de São Lourenço" },
+  { "id": "av-badajoz", "name": "Av. de Badajoz" },
+  { "id": "rua-cipriano-caleya", "name": "Rua Eng. Cipriano Caleya" },
+  { "id": "oficinas", "name": "Oficinas Municipais" },
+  { "id": "av-industrias", "name": "Av. das Indústrias" },
+  { "id": "rua-mira-amaral", "name": "Rua Eng. Mira Amaral" },
+  { "id": "zona-industrial", "name": "Zona Industrial" },
+  { "id": "campus-ipp", "name": "Campus IPP" },
+  { "id": "hospital", "name": "Hospital" }
+]
