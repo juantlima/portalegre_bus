@@ -29,7 +29,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar__brand">
           <span className="logo" aria-hidden="true">P</span>
-          <span>Autocarros de Portalegre</span>
+          <span>Urbanos de Portalegre</span>
         </div>
         <time className="topbar__clock" aria-label="Hora atual em Portalegre">
           {formatTime(now.minutes)}

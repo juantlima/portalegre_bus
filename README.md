@@ -1,4 +1,4 @@
-# Autocarros de Portalegre
+# Autocarros Urbanos de Portalegre
 
 Site (pensado para telemóvel) para usar os autocarros urbanos de Portalegre sem ter de ler a tabela de horários.
 
