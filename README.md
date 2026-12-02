@@ -34,6 +34,12 @@ npm run build
 
 O `build` gera a pasta `dist/`, que é um site estático: pode ser publicado no GitHub Pages, Netlify, Vercel, etc.
 
+### Publicar no GitHub Pages
+
+O site é publicado automaticamente pelo GitHub Actions (`.github/workflows/pages.yml`) sempre que há um push para o `main`: instala, corre os testes, faz o `build` e publica a pasta `dist/`.
+
+É preciso configurar uma vez no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. (Com "Deploy from a branch" o site fica em branco, porque o GitHub publica o código-fonte em vez do site já compilado.)
+
 ## Onde estão os horários
 
 Tudo está em `src/data/`:
