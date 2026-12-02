@@ -19,5 +19,6 @@
   "extraHolidays": [],
   "extraServiceDays": [],
   "minTransferMinutes": 2,
+  "maxTransferWaitMinutes": 180,
   "notice": "Horários SMAT em vigor a partir de 15 de setembro de 2026. Em caso de dúvida, confirma no site da Câmara."
 }

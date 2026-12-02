@@ -117,6 +117,7 @@ Decisões tomadas ao passar o PDF para `lines.json`:
 - `extraHolidays`: feriados ou tolerâncias de ponto pontuais, ex.: `{ "date": "2027-02-09", "name": "Carnaval" }`.
 - `extraServiceDays`: forçar um tipo de dia numa data, ex.: `{ "date": "2026-12-24", "service": "fds", "note": "Véspera de Natal" }`.
 - `minTransferMinutes`: tempo mínimo para mudar de autocarro no planeador.
+- `maxTransferWaitMinutes`: espera máxima num transbordo (180 = 3 horas), para não sugerir esperas de horas ou de uma noite inteira.
 - `notice`: aviso que aparece no topo do site (apaga a linha para o esconder).
 
 ### Horário escolar / férias

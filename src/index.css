@@ -931,3 +931,47 @@ button {
   color: var(--accent);
   font-size: 0.9rem;
 }
+
+.untimed.notice {
+  gap: 14px;
+}
+
+.untimed__day {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.step__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.untimed .journey {
+  box-shadow: none;
+}
+
+.untimed__label {
+  margin-bottom: 6px !important;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.untimed__time.is-next {
+  outline: 2px solid var(--accent);
+}

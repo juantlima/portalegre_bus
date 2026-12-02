@@ -158,20 +158,28 @@ export function earliestJourney(
 export function planJourneys(net: Network, q: PlanQuery): Journey[] {
   const conns = connectionsFor(net, q.date)
   const count = q.count ?? 4
+  const maxWait = net.calendar.maxTransferWaitMinutes ?? Infinity
   const out: Journey[] = []
   let t = q.minutes
 
   while (out.length < count) {
     let j = earliestJourney(net, conns, q.from, q.to, t)
     if (!j) break
-    // sair o mais tarde possível chegando à mesma hora (evita esperas desnecessárias)
+    // sair o mais tarde possível chegando à mesma hora (evita esperas desnecessárias,
+    // como passar a noite num transbordo). Continua a procurar mesmo que pelo meio
+    // apareçam alternativas com mais transbordos.
+    let probe = j
     for (;;) {
-      const later = earliestJourney(net, conns, q.from, q.to, j.dep + 1)
-      if (later && later.arr === j.arr && later.transfers <= j.transfers) j = later
-      else break
+      const later = earliestJourney(net, conns, q.from, q.to, probe.dep + 1)
+      if (!later || later.arr !== j.arr) break
+      probe = later
+      if (later.transfers <= j.transfers) j = later
     }
+    t = probe.dep + 1
+    // descarta viagens com esperas enormes num transbordo (ex.: passar a noite numa paragem)
+    const longestWait = Math.max(0, ...j.legs.slice(1).map((l, i) => l.dep - j.legs[i].arr))
+    if (longestWait > maxWait) continue
     out.push(j)
-    t = j.dep + 1
   }
   return out
 }

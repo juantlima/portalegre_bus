@@ -116,3 +116,57 @@ describe('carreiras sem horas por paragem', () => {
     expect(untimedRoutesAt(network, 'rossio').map((r) => r.origin)).toEqual(['hospital'])
   })
 })
+
+describe('ir e vir do Hospital (Linha Azul)', () => {
+  it('manda esperar na paragem do percurso a que se chega mais cedo', async () => {
+    const { planToUntimed } = await import('./untimed')
+    const plan = planToUntimed(network, 'atalaiao', 'hospital', WED, at('09:40'))!
+    expect(plan.dayOffset).toBe(0)
+    expect(plan.route.pattern.via).toContain(plan.waitAt)
+    expect(plan.journey!.legs[0].from).toBe('atalaiao')
+    expect(plan.journey!.legs.at(-1)!.to).toBe(plan.waitAt)
+    expect(plan.nextDeparture).toBeGreaterThanOrEqual(plan.readyAt)
+  })
+  it('passa para o dia seguinte depois da última Linha Azul', async () => {
+    const { planToUntimed } = await import('./untimed')
+    const plan = planToUntimed(network, 'atalaiao', 'hospital', WED, at('17:30'))!
+    expect(plan.date).toBe('2026-12-03')
+    expect(formatTime(plan.nextDeparture)).toBe('08:30')
+    // não manda apanhar o das 05:15 para esperar 3 horas
+    expect(plan.journey!.dep).toBeGreaterThan(at('07:00'))
+    expect(plan.journey!.arr).toBeLessThanOrEqual(at('08:30'))
+  })
+  it('ao fim de semana passa para segunda-feira (a Linha Azul só anda nos dias úteis)', async () => {
+    const { planToUntimed } = await import('./untimed')
+    expect(planToUntimed(network, 'atalaiao', 'hospital', SAT, at('10:00'))!.date).toBe('2026-12-07')
+  })
+  it('se já se está numa paragem do percurso, espera-se lá', async () => {
+    const { planToUntimed } = await import('./untimed')
+    const plan = planToUntimed(network, 'rossio', 'hospital', WED, at('10:00'))!
+    expect(plan.journey).toBeNull()
+    expect(formatTime(plan.nextDeparture)).toBe('10:30')
+  })
+  it('a partir do Hospital apanha a próxima Linha Azul e continua', async () => {
+    const { planFromUntimed } = await import('./untimed')
+    const plan = planFromUntimed(network, 'hospital', 'campus-ipp', WED, at('10:00'))!
+    expect(formatTime(plan.departure)).toBe('10:30')
+    expect(plan.journey!.legs.at(-1)!.to).toBe('campus-ipp')
+    expect(plan.journey!.dep).toBeGreaterThanOrEqual(plan.departure)
+  })
+})
+
+describe('sem esperas desnecessárias', () => {
+  it('não manda passar a noite num transbordo', () => {
+    const [j] = planJourneys(network, { from: 'av-industrias', to: 'esc-sao-lourenco', date: WED, minutes: at('12:00') })
+    expect(formatTime(j.dep)).toBe('06:16')
+    expect(j.dep).toBeGreaterThan(24 * 60)
+  })
+})
+
+describe('espera máxima no transbordo', () => {
+  it('não sugere esperar a noite numa paragem', () => {
+    const list = planJourneys(network, { from: 'campus-ipp', to: 'esc-sao-lourenco', date: WED, minutes: at('09:00') })
+    for (const j of list)
+      for (let i = 1; i < j.legs.length; i++) expect(j.legs[i].dep - j.legs[i - 1].arr).toBeLessThanOrEqual(180)
+  })
+})

@@ -59,6 +59,8 @@ export interface CalendarData {
   extraHolidays: { date: string; name: string }[]
   extraServiceDays: ExtraServiceDay[]
   minTransferMinutes: number
+  /** espera máxima num transbordo (evita sugerir esperas de horas ou de uma noite) */
+  maxTransferWaitMinutes?: number
   notice?: string
 }
 

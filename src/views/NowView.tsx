@@ -1,12 +1,14 @@
 import { Fragment, useMemo } from 'react'
 import { LineBadge } from '../components/LineBadge'
 import { RouteFields } from '../components/RouteFields'
+import { UntimedHelp } from '../components/UntimedHelp'
 import { useNow } from '../hooks'
 import { dayInfo, type DayInfo } from '../lib/calendar'
 import { addDays, formatLongDate, relativeDayLabel } from '../lib/dates'
 import { hasDirectConnection, nextDepartures, type Departure } from '../lib/departures'
 import { network } from '../lib/network'
-import { untimedRoutesAt } from '../lib/routes'
+import { canReach, untimedRoutesAt } from '../lib/routes'
+import { planUntimed } from '../lib/untimed'
 import { DAY, formatCountdown, formatDuration, formatTime } from '../lib/time'
 import type { StopId } from '../lib/types'
 
@@ -26,6 +28,11 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
     [from, to, now.date, now.minutes],
   )
   const direct = from && to ? hasDirectConnection(network, from, to) : true
+  // destino/origem só servidos por carreiras sem horas por paragem (ex.: Hospital)
+  const untimedPlan = useMemo(
+    () => (from && to && !direct && !canReach(network, from, to) ? planUntimed(network, from, to, now.date, now.minutes) : null),
+    [from, to, direct, now.date, now.minutes],
+  )
   // carreiras que só têm horas de partida (ex.: Linha Azul) mostram o percurso em texto
   const notes = from
     ? untimedRoutesAt(network, from).flatMap(({ line, pattern }) => (pattern.note ? [{ line, note: pattern.note }] : []))
@@ -45,7 +52,7 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
         <p className="hint">Escolhe a paragem onde estás para ver os próximos autocarros a partir de agora.</p>
       )}
 
-      {notes.map(({ line, note }) => (
+      {!untimedPlan && notes.map(({ line, note }) => (
         <div key={line.id} className="card notice notice--info">
           <p>
             <LineBadge line={line} size="sm" /> <strong>{line.name}:</strong> {note}
@@ -53,7 +60,9 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
         </div>
       ))}
 
-      {from && !direct && (
+      {untimedPlan && from && to && <UntimedHelp plan={untimedPlan} from={from} to={to} />}
+
+      {from && !direct && !untimedPlan && (
         <div className="card notice">
           <p>
             Não há nenhuma linha direta de <strong>{fromName}</strong> para <strong>{toName}</strong>. É preciso fazer

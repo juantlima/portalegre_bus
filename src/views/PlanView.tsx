@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react'
-import { TransferIcon } from '../components/Icons'
-import { LineBadge } from '../components/LineBadge'
+import { JourneyCard } from '../components/JourneyCard'
+import { UntimedHelp } from '../components/UntimedHelp'
 import { RouteFields } from '../components/RouteFields'
 import { useNow } from '../hooks'
 import { dayInfo } from '../lib/calendar'
 import { addDays, formatLongDate, relativeDayLabel, type ISODate } from '../lib/dates'
 import { network } from '../lib/network'
-import { planJourneys, type Journey } from '../lib/planner'
-import { canReach, untimedRoutesAt } from '../lib/routes'
-import { DAY, formatDuration, formatTime, parseTime } from '../lib/time'
-import type { ServiceId, StopId } from '../lib/types'
+import { planJourneys } from '../lib/planner'
+import { canReach } from '../lib/routes'
+import { planUntimed } from '../lib/untimed'
+import { formatTime, parseTime } from '../lib/time'
+import type { StopId } from '../lib/types'
 
 interface Props {
   from: StopId | null
@@ -83,7 +84,7 @@ export function PlanView({ from, to, onFrom, onTo }: Props) {
       {(!from || !to) && <p className="hint">Escolhe a origem e o destino para ver as melhores ligações, com ou sem transbordo.</p>}
 
       {from && to && from !== to && journeys.length === 0 && (
-        <NoJourney from={from} to={to} service={info.service} minutes={minutes} onFrom={onFrom} onTo={onTo} />
+        <NoJourney from={from} to={to} date={date} minutes={minutes} />
       )}
 
       {journeys.length > 0 && (
@@ -108,98 +109,18 @@ function safeParse(t: string) {
   }
 }
 
-function timeLabel(abs: number) {
-  const days = Math.floor(abs / DAY)
-  return (
-    <>
-      {formatTime(abs)}
-      {days > 0 && <sup className="plus-day">+{days}</sup>}
-    </>
-  )
-}
-
-function JourneyCard({ journey, defaultOpen }: { journey: Journey; defaultOpen: boolean }) {
-  const name = (id: StopId) => network.stopsById.get(id)?.name ?? id
-  return (
-    <li>
-      <details className="card journey" open={defaultOpen}>
-        <summary className="journey__summary">
-          <span className="journey__times">
-            {timeLabel(journey.dep)} <span className="arrow">→</span> {timeLabel(journey.arr)}
-          </span>
-          <span className="journey__meta">
-            {formatDuration(journey.arr - journey.dep)} ·{' '}
-            {journey.transfers === 0 ? 'direto' : `${journey.transfers} transbordo${journey.transfers > 1 ? 's' : ''}`}
-          </span>
-          <span className="journey__lines">
-            {journey.legs.map((l, i) => (
-              <span key={i} className="journey__line-step">
-                {i > 0 && <span className="journey__sep">›</span>}
-                <LineBadge line={l.trip.line} size="sm" />
-              </span>
-            ))}
-          </span>
-        </summary>
-
-        <ol className="legs">
-          {journey.legs.map((leg, i) => {
-            const prev = journey.legs[i - 1]
-            const stopsCount = leg.toIdx - leg.fromIdx
-            return (
-              <li key={i} className="leg">
-                {prev && (
-                  <div className="transfer">
-                    <TransferIcon />
-                    <span>
-                      Transbordo em <strong>{name(leg.from)}</strong> · espera {formatDuration(leg.dep - prev.arr)}
-                    </span>
-                  </div>
-                )}
-                <div className="leg__body" style={{ ['--line' as string]: leg.trip.line.color }}>
-                  <div className="leg__stop">
-                    <span className="leg__time">{timeLabel(leg.dep)}</span>
-                    <span className="leg__name">{name(leg.from)}</span>
-                  </div>
-                  <div className="leg__ride">
-                    <LineBadge line={leg.trip.line} size="sm" />
-                    <span>
-                      {leg.trip.line.name} → {leg.trip.headsign}
-                    </span>
-                    <span className="leg__count">
-                      {stopsCount} paragem{stopsCount > 1 ? 's' : ''} · {formatDuration(leg.arr - leg.dep)}
-                    </span>
-                  </div>
-                  <div className="leg__stop">
-                    <span className="leg__time">{timeLabel(leg.arr)}</span>
-                    <span className="leg__name">{name(leg.to)}</span>
-                  </div>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </details>
-    </li>
-  )
-}
-
 function NoJourney({
   from,
   to,
-  service,
+  date,
   minutes,
-  onFrom,
-  onTo,
 }: {
   from: StopId
   to: StopId
-  service: ServiceId
+  date: ISODate
   minutes: number
-  onFrom: (id: StopId | null) => void
-  onTo: (id: StopId | null) => void
 }) {
   const name = (id: StopId) => network.stopsById.get(id)?.name ?? id
-
   if (canReach(network, from, to)) {
     return (
       <div className="card notice">
@@ -207,61 +128,13 @@ function NoJourney({
       </div>
     )
   }
-
-  // carreiras sem horas por paragem (ex.: Linha Azul) na origem ou no destino
-  const atTo = untimedRoutesAt(network, to).filter((r) => r.origin === to)
-  const atFrom = untimedRoutesAt(network, from).filter((r) => r.origin === from)
-  const routes = [...atTo, ...atFrom.filter((r) => !atTo.includes(r))]
-
+  const plan = planUntimed(network, from, to, date, minutes)
+  if (plan) return <UntimedHelp plan={plan} from={from} to={to} />
   return (
     <div className="card notice">
       <p>
-        Não há nenhuma carreira com horário completo que ligue <strong>{name(from)}</strong> a <strong>{name(to)}</strong>.
+        Não há nenhuma carreira que ligue <strong>{name(from)}</strong> a <strong>{name(to)}</strong>.
       </p>
-      {routes.map(({ line, pattern, origin }) => {
-        const departures = (network.tripsByService.get(service) ?? [])
-          .filter((t) => t.line === line && t.patternId === pattern.id)
-          .map((t) => t.stopTimes[0].time)
-          .sort((a, b) => a - b)
-        const via = (pattern.via ?? []).filter((v) => v !== from && v !== to)
-        const goingTo = origin === to
-        return (
-          <div key={pattern.id} className="untimed">
-            <p>
-              <LineBadge line={line} size="sm" /> <strong>{line.name}</strong> vai ao {name(origin)}, mas o horário só
-              indica as partidas do {name(origin)}:
-            </p>
-            {departures.length > 0 ? (
-              <p className="untimed__times">
-                {departures.map((t) => (
-                  <span key={t} className={t < minutes ? 'untimed__time is-past' : 'untimed__time'}>
-                    {formatTime(t)}
-                  </span>
-                ))}
-              </p>
-            ) : (
-              <p className="untimed__times">Não tem partidas neste tipo de dia.</p>
-            )}
-            {pattern.note && <p className="untimed__note">{pattern.note}</p>}
-            {via.length > 0 && (
-              <>
-                <p>
-                  {goingTo
-                    ? `Podes ir até uma destas paragens e apanhar lá a ${line.name}:`
-                    : `Apanha a ${line.name} no ${name(origin)} e sai numa destas paragens; depois planeia o resto:`}
-                </p>
-                <div className="chips">
-                  {via.map((v) => (
-                    <button key={v} type="button" className="btn btn--chip" onClick={() => (goingTo ? onTo(v) : onFrom(v))}>
-                      {goingTo ? `Planear até ${name(v)}` : `Planear a partir de ${name(v)}`}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )
-      })}
     </div>
   )
 }
