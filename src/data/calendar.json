@@ -2,7 +2,8 @@
   "timezone": "Europe/Lisbon",
   "timetables": [
     { "id": "normal", "name": "Horário normal" },
-    { "id": "natal-2026", "name": "Horário de Natal", "from": "2026-12-21", "to": "2027-01-03" }
+    { "id": "natal-2026", "name": "Horário de Natal", "from": "2026-12-21", "to": "2027-01-03",
+      "pdf": "https://www.cm-portalegre.pt/wp-content/uploads/2026/09/Horario-dos-transportes-Urbanos-em-vigor-a-partir-de-21-de-setembro-de-2026-e-ate-3-de-janeiro-de-2027.pdf" }
   ],
   "services": {
     "uteis": { "label": "Dias úteis" },
@@ -22,6 +23,7 @@
   "municipalHoliday": "05-23",
   "extraHolidays": [],
   "extraServiceDays": [],
+  "seasonalThemes": [{ "id": "natal", "from": "12-01", "to": "01-06" }],
   "minTransferMinutes": 2,
   "maxTransferWaitMinutes": 180,
   "notice": "Horários SMAT. Em caso de dúvida, confirma no site da Câmara."

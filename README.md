@@ -129,6 +129,7 @@ Decisões tomadas ao passar os PDFs para os ficheiros:
 - `minTransferMinutes`: tempo mínimo para mudar de autocarro no planeador.
 - `maxTransferWaitMinutes`: espera máxima num transbordo (180 = 3 horas), para não sugerir esperas de horas ou de uma noite inteira.
 - `notice`: aviso que aparece no topo do site (apaga a linha para o esconder).
+- `seasonalThemes`: aparência especial numa época do ano, repetida todos os anos. Agora há o Natal, de 1 de dezembro a 6 de janeiro: `{ "id": "natal", "from": "12-01", "to": "01-06" }` (datas MM-DD). Muda as datas para o encurtar ou alargar, ou apaga a linha para o desligar.
 
 ### Horários temporários (férias, Natal, verão…)
 
@@ -136,6 +137,7 @@ Quando a Câmara publica um horário só para um período:
 
 1. Copia `horarios/normal.json` para um ficheiro novo, ex.: `horarios/pascoa-2027.json`, e muda só as viagens diferentes.
 2. Acrescenta-o a `timetables` em `calendar.json` com as datas: `{ "id": "pascoa-2027", "name": "Horário da Páscoa", "from": "2027-03-22", "to": "2027-04-02" }`.
+   Se tiveres o link do PDF no site da Câmara, junta `"pdf": "https://…"`: aparece um botão "Ver o horário oficial (PDF)" no aviso do topo e no ecrã Carreiras.
 
 O site escolhe sozinho o horário de cada dia: nas viagens para esses dias usa o temporário, e antes e depois o normal. Uns dias antes de começar aparece um aviso no topo. Quando o horário normal muda de vez, substitui `horarios/normal.json`.
 

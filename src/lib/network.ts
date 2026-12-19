@@ -22,6 +22,7 @@ export interface Timetable {
   /** período em que está em vigor (sem datas = horário normal, usado fora dos períodos) */
   from?: ISODate
   to?: ISODate
+  pdf?: string
   lines: Line[]
   linesById: Map<string, Line>
   tripsByService: Map<ServiceId, Trip[]>

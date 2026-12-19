@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayInfo, easterSunday } from './calendar'
+import { dayInfo, easterSunday, seasonalTheme } from './calendar'
 import { nowIn } from './dates'
 import { hasDirectConnection, nextDepartures } from './departures'
 import { network } from './network'
@@ -206,5 +206,21 @@ describe('horário de Natal (21/12/2026 a 03/01/2027)', () => {
     const [j] = planJourneys(network, { from: 'rossio', to: 'campus-ipp', date: '2026-12-22', minutes: at('09:00') })
     expect(j.legs.every((l) => l.trip.id.length > 0)).toBe(true)
     expect(j.dep).toBeGreaterThanOrEqual(at('09:00'))
+  })
+})
+
+describe('tema da época', () => {
+  it('Natal de 1 de dezembro a 6 de janeiro, todos os anos', () => {
+    expect(seasonalTheme('2026-11-30', cal)).toBeNull()
+    expect(seasonalTheme('2026-12-01', cal)).toBe('natal')
+    expect(seasonalTheme('2026-12-19', cal)).toBe('natal')
+    expect(seasonalTheme('2027-01-06', cal)).toBe('natal')
+    expect(seasonalTheme('2027-01-07', cal)).toBeNull()
+    expect(seasonalTheme('2030-12-25', cal)).toBe('natal')
+  })
+
+  it('o horário de Natal tem o link para o PDF da Câmara', () => {
+    const natal = network.timetables.find((t) => t.id === 'natal-2026')
+    expect(natal?.pdf).toMatch(/^https:\/\/www\.cm-portalegre\.pt\/.+\.pdf$/)
   })
 })

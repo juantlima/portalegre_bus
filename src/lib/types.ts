@@ -56,6 +56,15 @@ export interface TimetableDef {
   /** primeiro e último dia em que está em vigor (AAAA-MM-DD); sem datas = horário normal */
   from?: string
   to?: string
+  /** link para o PDF oficial da Câmara (aparece no aviso e no ecrã Carreiras) */
+  pdf?: string
+}
+
+/** Aparência especial do site numa época do ano (ex.: Natal). Datas MM-DD; pode passar o fim do ano. */
+export interface SeasonalTheme {
+  id: string
+  from: string
+  to: string
 }
 
 export interface CalendarData {
@@ -72,6 +81,7 @@ export interface CalendarData {
   minTransferMinutes: number
   /** espera máxima num transbordo (evita sugerir esperas de horas ou de uma noite) */
   maxTransferWaitMinutes?: number
+  seasonalThemes?: SeasonalTheme[]
   notice?: string
 }
 

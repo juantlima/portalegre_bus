@@ -91,3 +91,12 @@ export function dayInfo(date: ISODate, cal: CalendarData): DayInfo {
 export function serviceFor(date: ISODate, cal: CalendarData): ServiceId {
   return dayInfo(date, cal).service
 }
+
+/** Tema da época (ex.: "natal") ativo numa data, ou null. Repete-se todos os anos. */
+export function seasonalTheme(date: ISODate, cal: CalendarData): string | null {
+  const md = date.slice(5)
+  const theme = cal.seasonalThemes?.find(({ from, to }) =>
+    from <= to ? from <= md && md <= to : md >= from || md <= to,
+  )
+  return theme?.id ?? null
+}

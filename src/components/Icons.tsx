@@ -73,3 +73,20 @@ export const TransferIcon = () => (
     <path d="M4 8h13l-3-3M20 16H7l3 3" />
   </svg>
 )
+
+export const ExternalIcon = () => (
+  <svg {...base} width={16} height={16}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </svg>
+)
+
+/** Árvore de Natal para o logótipo durante a época festiva (cores definidas no CSS). */
+export const TreeIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="tree-icon">
+    <path className="tree-icon__star" d="M12 1.2l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" />
+    <path className="tree-icon__leaves" d="M12 6.5l4.2 5.2h-2.1l4.4 5.4H5.5l4.4-5.4H7.8z" />
+    <rect className="tree-icon__trunk" x="10.6" y="17.1" width="2.8" height="3.6" rx="0.6" />
+    <circle className="tree-icon__ball" cx="10.2" cy="14.6" r="0.9" />
+    <circle className="tree-icon__ball tree-icon__ball--2" cx="14.1" cy="13" r="0.8" />
+  </svg>
+)

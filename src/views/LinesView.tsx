@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronIcon } from '../components/Icons'
+import { ChevronIcon, ExternalIcon } from '../components/Icons'
 import { LineBadge } from '../components/LineBadge'
 import { useNow } from '../hooks'
 import { dayInfo } from '../lib/calendar'
@@ -99,6 +99,13 @@ function LineDetail({ lineId, onBack }: { lineId: string; onBack: () => void }) 
             </button>
           ))}
         </div>
+      )}
+
+      {tt.pdf && (
+        <a className="pdf-link" href={tt.pdf} target="_blank" rel="noopener noreferrer">
+          Ver o PDF oficial do {timetableLabel(tt).replace(/^Horário/, 'horário')}
+          <ExternalIcon />
+        </a>
       )}
 
       {!runsInTt ? (
