@@ -224,3 +224,15 @@ describe('tema da época', () => {
     expect(natal?.pdf).toMatch(/^https:\/\/www\.cm-portalegre\.pt\/.+\.pdf$/)
   })
 })
+
+describe('tolerâncias de ponto de 2026', () => {
+  it('24 e 31 de dezembro usam o horário de fim de semana', () => {
+    for (const date of ['2026-12-24', '2026-12-31']) {
+      const info = dayInfo(date, cal)
+      expect(info.service).toBe('dom')
+      expect(info.note).toBe('tolerância de ponto')
+      expect(info.timetable).toBe('natal-2026')
+    }
+    expect(dayInfo('2026-12-23', cal).service).toBe('uteis')
+  })
+})

@@ -22,7 +22,10 @@
   "holidayService": "dom",
   "municipalHoliday": "05-23",
   "extraHolidays": [],
-  "extraServiceDays": [],
+  "extraServiceDays": [
+    { "date": "2026-12-24", "service": "dom", "note": "tolerância de ponto" },
+    { "date": "2026-12-31", "service": "dom", "note": "tolerância de ponto" }
+  ],
   "seasonalThemes": [{ "id": "natal", "from": "12-01", "to": "01-06" }],
   "minTransferMinutes": 2,
   "maxTransferWaitMinutes": 180,

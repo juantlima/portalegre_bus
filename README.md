@@ -116,6 +116,7 @@ Decisões tomadas ao passar os PDFs para os ficheiros:
 - **Linha Azul**: o PDF só tem as horas de partida do Hospital, por isso não entra no planeador de viagens.
 - **Horário de Natal**: o nome do ficheiro PDF diz "21 de setembro", mas o PDF em si diz "A partir do dia 21 de dezembro 2026"; usou-se 21 de dezembro. Comparado com o horário normal, nos dias úteis não há Carreira 4, a Carreira 13 não faz a viagem das 08:10 para a Escola de São Lourenço, e a Carreira 2 tem menos viagens (ida: sem as das 08:15 e 09:00, 16:35 → 16:30, 19:00 → 19:05; volta: sem as das 18:05 e 20:15). Fim de semana, 2A, 12 e Linha Azul iguais.
 - **Carreira 2, horário de Natal, viagem das 16:30**: o PDF tem 16:44 nos Assentos e também na Av. de Badajoz. Ficou como está no PDF.
+- **24 e 31 de dezembro de 2026 (quintas-feiras)**: o PDF de Natal diz que o horário de fim de semana vale também para "tolerâncias", mas não diz quais. Ficaram como tolerância (horário de domingos e feriados, sem Campus IPP) porque o Governo deu tolerância de ponto nesses dias (Despacho n.º 14950-A/2026), a Câmara de Portalegre costuma acompanhar, e o horário de Natal da SMAT de 2024 indicava 24 e 31 de dezembro como tolerâncias. Não foi encontrado um aviso da Câmara para 2026: se a Câmara decidir outra coisa, apaga ou muda essas linhas em `extraServiceDays`.
 
 ### Tipos de dia e feriados (`calendar.json`)
 
