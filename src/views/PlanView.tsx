@@ -78,6 +78,12 @@ export function PlanView({ from, to, onFrom, onTo }: Props) {
           {' · '}horário de <strong>{info.serviceLabel.toLowerCase()}</strong>
           {info.holiday && <> · feriado ({info.holiday})</>}
           {info.note && <> · {info.note}</>}
+          {info.specialTimetable && (
+            <>
+              {' · '}
+              <strong>{info.specialTimetable}</strong>
+            </>
+          )}
         </p>
       </div>
 
@@ -121,7 +127,7 @@ function NoJourney({
   minutes: number
 }) {
   const name = (id: StopId) => network.stopsById.get(id)?.name ?? id
-  if (canReach(network, from, to)) {
+  if (canReach(network, from, to, date)) {
     return (
       <div className="card notice">
         <p>Não há mais ligações a partir desta hora (nem no dia seguinte). Experimenta outro dia ou hora.</p>

@@ -975,3 +975,30 @@ button {
 .untimed__time.is-next {
   outline: 2px solid var(--accent);
 }
+
+.segmented--stack {
+  flex-direction: column;
+}
+
+.segmented--stack button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.segmented__sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.line-row__off {
+  color: var(--urgent) !important;
+  font-size: 0.82rem !important;
+}
+
+.banner--period {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

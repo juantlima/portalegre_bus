@@ -170,3 +170,41 @@ describe('espera máxima no transbordo', () => {
       for (let i = 1; i < j.legs.length; i++) expect(j.legs[i].dep - j.legs[i - 1].arr).toBeLessThanOrEqual(180)
   })
 })
+
+describe('horário de Natal (21/12/2026 a 03/01/2027)', () => {
+  it('escolhe o horário pela data', () => {
+    expect(dayInfo('2026-12-20', cal).timetable).toBe('normal')
+    expect(dayInfo('2026-12-21', cal)).toMatchObject({ timetable: 'natal-2026', specialTimetable: 'Horário de Natal' })
+    expect(dayInfo('2027-01-03', cal).timetable).toBe('natal-2026')
+    expect(dayInfo('2027-01-04', cal)).toMatchObject({ timetable: 'normal', specialTimetable: null })
+  })
+  it('a Carreira 4 não circula nas férias', () => {
+    const line4 = (d: string) =>
+      nextDepartures(network, { from: 'rib-baco', date: d, minutes: at('07:00'), limit: 20, lookaheadDays: 0 }).filter(
+        (x) => x.trip.line.id === '4' && x.serviceDate === d,
+      )
+    expect(line4('2026-12-18')).toHaveLength(1)
+    expect(line4('2026-12-22')).toHaveLength(0)
+    expect(line4('2027-01-04')).toHaveLength(1)
+  })
+  it('a Carreira 2 não tem a viagem das 09:00 nas férias', () => {
+    const first = (d: string) => nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: d, minutes: at('08:50') })[0]
+    expect(formatTime(first('2026-12-18').departAt)).toBe('09:00')
+    expect(formatTime(first('2026-12-22').departAt)).toBe('09:15')
+    expect(formatTime(first('2027-01-04').departAt)).toBe('09:00')
+  })
+  it('no último dia passa para o horário normal no dia seguinte', () => {
+    const [d] = nextDepartures(network, { from: 'atalaiao', to: 'campus-ipp', date: '2027-01-03', minutes: at('23:00') })
+    expect(d.serviceDate).toBe('2027-01-04')
+    expect([d.trip.line.id, formatTime(d.departAt)]).toEqual(['2A', '07:15'])
+  })
+  it('sem a viagem escolar, a Escola de São Lourenço não tem autocarros', () => {
+    const list = nextDepartures(network, { from: 'assentos', to: 'esc-sao-lourenco', date: '2026-12-22', minutes: 0, lookaheadDays: 0 })
+    expect(list.filter((x) => x.serviceDate === '2026-12-22')).toHaveLength(0)
+  })
+  it('o planeador usa o horário de Natal', () => {
+    const [j] = planJourneys(network, { from: 'rossio', to: 'campus-ipp', date: '2026-12-22', minutes: at('09:00') })
+    expect(j.legs.every((l) => l.trip.id.length > 0)).toBe(true)
+    expect(j.dep).toBeGreaterThanOrEqual(at('09:00'))
+  })
+})

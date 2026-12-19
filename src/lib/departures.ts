@@ -1,6 +1,5 @@
-import { dayInfo } from './calendar'
 import { addDays, type ISODate } from './dates'
-import type { Network } from './network'
+import { timetableOn, tripsOn, type Network } from './network'
 import { DAY } from './time'
 import type { StopId, StopTime, Trip } from './types'
 
@@ -34,8 +33,7 @@ export function nextDepartures(net: Network, q: DepartureQuery): Departure[] {
   // -1: viagens de ontem que passam da meia-noite (ex.: "24:30")
   for (let offset = -1; offset <= lookahead; offset++) {
     const serviceDate = addDays(q.date, offset)
-    const service = dayInfo(serviceDate, net.calendar).service
-    for (const trip of net.tripsByService.get(service) ?? []) {
+    for (const trip of tripsOn(net, serviceDate)) {
       const st = trip.stopTimes
       // a última paragem é chegada, não partida (exceto viagens só com a hora de partida)
       const lastDeparture = st.length === 1 ? 0 : st.length - 2
@@ -75,9 +73,10 @@ export function nextDepartures(net: Network, q: DepartureQuery): Departure[] {
     .slice(0, limit)
 }
 
-/** Há alguma linha que ligue diretamente as duas paragens (em qualquer dia)? */
-export function hasDirectConnection(net: Network, from: StopId, to: StopId): boolean {
-  return net.lines.some((line) =>
+/** Há alguma linha que ligue diretamente as duas paragens (no horário em vigor nessa data, ou em qualquer horário)? */
+export function hasDirectConnection(net: Network, from: StopId, to: StopId, date?: ISODate): boolean {
+  const lines = date ? timetableOn(net, date).lines : net.timetables.flatMap((t) => t.lines)
+  return lines.some((line) =>
     line.patterns.some((p) => {
       const i = p.stops.findIndex((s) => s.stop === from)
       return i >= 0 && p.stops.slice(i + 1).some((s) => s.stop === to)

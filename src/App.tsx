@@ -1,6 +1,7 @@
 import { ClockIcon, ListIcon, RouteIcon } from './components/Icons'
 import { useHashRoute, useNow, useStoredState } from './hooks'
-import { network } from './lib/network'
+import { network, specialTimetableNotice, timetableLabel } from './lib/network'
+import { formatLongDate } from './lib/dates'
 import { formatTime } from './lib/time'
 import type { StopId } from './lib/types'
 import { LinesView } from './views/LinesView'
@@ -23,6 +24,7 @@ export default function App() {
   const from = validStop(storedFrom)
   const to = validStop(storedTo)
   const now = useNow()
+  const special = specialTimetableNotice(network, now.date)
 
   return (
     <div className="app">
@@ -36,6 +38,20 @@ export default function App() {
         </time>
       </header>
 
+      {special && (
+        <div className="banner banner--period">
+          {special.kind === 'current' ? (
+            <>
+              Em vigor: <strong>{timetableLabel(special.timetable)}</strong>. Depois volta o horário normal.
+            </>
+          ) : (
+            <>
+              A partir de {formatLongDate(special.timetable.from!)}: <strong>{timetableLabel(special.timetable)}</strong>. As
+              viagens para esses dias já usam esse horário.
+            </>
+          )}
+        </div>
+      )}
       {network.calendar.notice && <div className="banner">{network.calendar.notice}</div>}
       {import.meta.env.DEV && network.errors.length > 0 && (
         <div className="banner banner--error">

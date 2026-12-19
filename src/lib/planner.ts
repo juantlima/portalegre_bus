@@ -1,6 +1,5 @@
-import { dayInfo } from './calendar'
 import { addDays, type ISODate } from './dates'
-import type { Network } from './network'
+import { tripsOn, type Network } from './network'
 import { DAY } from './time'
 import type { StopId, Trip } from './types'
 
@@ -57,8 +56,7 @@ function connectionsFor(net: Network, date: ISODate): Connection[] {
   const conns: Connection[] = []
   for (let offset = -1; offset <= 1; offset++) {
     const serviceDate = addDays(date, offset)
-    const service = dayInfo(serviceDate, net.calendar).service
-    for (const trip of net.tripsByService.get(service) ?? []) {
+    for (const trip of tripsOn(net, serviceDate)) {
       const tripKey = `${trip.id}@${serviceDate}`
       const st = trip.stopTimes
       for (let i = 0; i < st.length - 1; i++) {

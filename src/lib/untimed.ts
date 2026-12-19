@@ -1,6 +1,5 @@
-import { dayInfo } from './calendar'
 import { addDays, type ISODate } from './dates'
-import type { Network } from './network'
+import { tripsOn, type Network } from './network'
 import { planJourneys, type Journey } from './planner'
 import { untimedRoutesAt, type UntimedRoute } from './routes'
 import type { StopId } from './types'
@@ -19,9 +18,8 @@ import type { StopId } from './types'
 const MAX_DAYS = 7
 
 export function untimedDepartures(net: Network, route: UntimedRoute, date: ISODate): number[] {
-  const service = dayInfo(date, net.calendar).service
-  return (net.tripsByService.get(service) ?? [])
-    .filter((t) => t.line === route.line && t.patternId === route.pattern.id)
+  return tripsOn(net, date)
+    .filter((t) => t.line.id === route.line.id && t.patternId === route.pattern.id)
     .map((t) => t.stopTimes[0].time)
     .sort((a, b) => a - b)
 }

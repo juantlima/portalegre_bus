@@ -57,18 +57,34 @@ export interface DayInfo {
   serviceLabel: string
   holiday: string | null
   note: string | null
+  /** id do horário em vigor nesse dia */
+  timetable: string
+  /** nome do horário, só quando é um horário temporário (ex.: férias de Natal) */
+  specialTimetable: string | null
+}
+
+/** Horário em vigor numa data: o período especial que a inclui, ou o horário normal. */
+export function timetableFor(date: ISODate, cal: CalendarData) {
+  return (
+    cal.timetables.find((t) => t.from && t.to && t.from <= date && date <= t.to) ??
+    cal.timetables.find((t) => !t.from && !t.to) ??
+    cal.timetables[0]
+  )
 }
 
 export function dayInfo(date: ISODate, cal: CalendarData): DayInfo {
   const holiday = holidayName(date, cal)
   const override = cal.extraServiceDays.find((d) => d.date === date)
   const service = override?.service ?? (holiday ? cal.holidayService : cal.byWeekday[weekdayOf(date)])
+  const tt = timetableFor(date, cal)
   return {
     date,
     service,
     serviceLabel: cal.services[service]?.label ?? service,
     holiday,
     note: override?.note ?? null,
+    timetable: tt?.id ?? '',
+    specialTimetable: tt?.from ? tt.name : null,
   }
 }
 

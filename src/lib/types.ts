@@ -49,8 +49,19 @@ export interface ExtraServiceDay {
   note?: string
 }
 
+export interface TimetableDef {
+  /** nome do ficheiro em src/data/horarios/ (sem .json) */
+  id: string
+  name: string
+  /** primeiro e último dia em que está em vigor (AAAA-MM-DD); sem datas = horário normal */
+  from?: string
+  to?: string
+}
+
 export interface CalendarData {
   timezone: string
+  /** horários: o normal (sem datas) e os temporários (com datas), ex.: férias de Natal */
+  timetables: TimetableDef[]
   services: Record<ServiceId, { label: string }>
   byWeekday: Record<Weekday, ServiceId>
   holidayService: ServiceId
