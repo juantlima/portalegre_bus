@@ -36,9 +36,9 @@ O `build` gera a pasta `dist/`, que é um site estático: pode ser publicado no 
 
 ### Publicar no GitHub Pages
 
-O site é publicado automaticamente pelo GitHub Actions (`.github/workflows/pages.yml`) sempre que há um push para o `main`: instala, corre os testes, faz o `build` e publica a pasta `dist/`.
+O site é publicado automaticamente pelo GitHub Actions (`.github/workflows/pages.yml`) sempre que há um push para o `main` ou para o `development`: instala, corre os testes, faz o `build` e põe a pasta `dist/` no branch `gh-pages`. O site mostra a versão do último push.
 
-É preciso configurar uma vez no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. (Com "Deploy from a branch" o site fica em branco, porque o GitHub publica o código-fonte em vez do site já compilado.)
+É preciso configurar uma vez no GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, pasta `/ (root)`**. Não escolhas o `main` nem o `development`: esses têm o código-fonte, e o site fica em branco.
 
 ## Onde estão os horários
 
