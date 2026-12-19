@@ -36,9 +36,11 @@ O `build` gera a pasta `dist/`, que é um site estático: pode ser publicado no 
 
 ### Publicar no GitHub Pages
 
-O site é publicado automaticamente pelo GitHub Actions (`.github/workflows/pages.yml`) sempre que há um push para o `main` ou para o `development`: instala, corre os testes, faz o `build` e põe a pasta `dist/` no branch `gh-pages`. O site mostra a versão do último push.
+Em cada push para o `main` ou para o `development`, o GitHub Actions (`.github/workflows/pages.yml`) corre os testes, compila o site e guarda-o na pasta **`docs/`** desse branch, num commit do `github-actions[bot]`.
 
-É preciso configurar uma vez no GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, pasta `/ (root)`**. Não escolhas o `main` nem o `development`: esses têm o código-fonte, e o site fica em branco.
+Para escolher qual versão fica online: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `development` (para testar) ou `main`, pasta `/docs`**. Escolhe sempre a pasta `/docs`: com `/ (root)` o GitHub publica o código-fonte e o site fica em branco.
+
+Como o robô acrescenta um commit depois de cada push, faz `git pull` antes de voltares a trabalhar. Não edites a pasta `docs/` à mão: é sempre substituída.
 
 ## Onde estão os horários
 

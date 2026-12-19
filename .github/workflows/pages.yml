@@ -1,8 +1,9 @@
 name: Publicar no GitHub Pages
 
-# Compila o site e põe o resultado (a pasta dist) no branch gh-pages.
-# No GitHub: Settings → Pages → Source: "Deploy from a branch", Branch: gh-pages, pasta / (root).
-# O site mostra a versão do último push para o main ou para o development.
+# Em cada push para o main ou o development: corre os testes, compila o site
+# e guarda-o na pasta docs/ desse mesmo branch.
+# No GitHub escolhe qual dos dois fica online:
+#   Settings → Pages → Source: "Deploy from a branch" → Branch: main ou development, pasta /docs
 
 on:
   push:
@@ -13,11 +14,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  publicar:
+  compilar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,14 +29,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Enviar a pasta dist para o branch gh-pages
-        working-directory: dist
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Guardar o site compilado em docs/
         run: |
-          touch .nojekyll
-          git init -q -b gh-pages
-          git add -A
+          rm -rf docs
+          cp -r dist docs
+          touch docs/.nojekyll
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "A pasta docs/ já está atualizada."
+            exit 0
+          fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Site publicado a partir de ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
-          git push -f -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+            commit -q -m "Atualizar o site compilado (docs/)"
+          git push
