@@ -27,10 +27,10 @@ export function NowView({ from, to, onFrom, onTo, onPlan }: Props) {
     () => (from ? nextDepartures(network, { from, to, date: now.date, minutes: now.minutes, limit: 8 }) : []),
     [from, to, now.date, now.minutes],
   )
-  const direct = from && to ? hasDirectConnection(network, from, to) : true
+  const direct = from && to ? hasDirectConnection(network, from, to, now.date) : true
   // destino/origem só servidos por carreiras sem horas por paragem (ex.: Hospital)
   const untimedPlan = useMemo(
-    () => (from && to && !direct && !canReach(network, from, to) ? planUntimed(network, from, to, now.date, now.minutes) : null),
+    () => (from && to && !direct && !canReach(network, from, to, now.date) ? planUntimed(network, from, to, now.date, now.minutes) : null),
     [from, to, direct, now.date, now.minutes],
   )
   // carreiras que só têm horas de partida (ex.: Linha Azul) mostram o percurso em texto
@@ -124,6 +124,12 @@ function DayLine({ info, today }: { info: DayInfo; today: string }) {
       {info.holiday && <> · feriado ({info.holiday})</>}
       {' · '}horário de {info.serviceLabel.toLowerCase()}
       {info.note && <> · {info.note}</>}
+      {info.specialTimetable && (
+        <>
+          {' · '}
+          <strong>{info.specialTimetable}</strong>
+        </>
+      )}
     </>
   )
 }

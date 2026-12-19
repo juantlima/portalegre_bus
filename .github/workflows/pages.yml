@@ -1,21 +1,24 @@
 name: Publicar no GitHub Pages
 
+# Em cada push para o main ou o development: corre os testes, compila o site
+# e guarda-o na pasta docs/ desse mesmo branch.
+# No GitHub escolhe qual dos dois fica online:
+#   Settings → Pages → Source: "Deploy from a branch" → Branch: main ou development, pasta /docs
+
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  compilar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,16 +29,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Guardar o site compilado em docs/
+        run: |
+          rm -rf docs
+          cp -r dist docs
+          touch docs/.nojekyll
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "A pasta docs/ já está atualizada."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Atualizar o site compilado (docs/)"
+          git push

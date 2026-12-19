@@ -49,8 +49,28 @@ export interface ExtraServiceDay {
   note?: string
 }
 
+export interface TimetableDef {
+  /** nome do ficheiro em src/data/horarios/ (sem .json) */
+  id: string
+  name: string
+  /** primeiro e último dia em que está em vigor (AAAA-MM-DD); sem datas = horário normal */
+  from?: string
+  to?: string
+  /** link para o PDF oficial da Câmara (aparece no aviso e no ecrã Carreiras) */
+  pdf?: string
+}
+
+/** Aparência especial do site numa época do ano (ex.: Natal). Datas MM-DD; pode passar o fim do ano. */
+export interface SeasonalTheme {
+  id: string
+  from: string
+  to: string
+}
+
 export interface CalendarData {
   timezone: string
+  /** horários: o normal (sem datas) e os temporários (com datas), ex.: férias de Natal */
+  timetables: TimetableDef[]
   services: Record<ServiceId, { label: string }>
   byWeekday: Record<Weekday, ServiceId>
   holidayService: ServiceId
@@ -61,6 +81,7 @@ export interface CalendarData {
   minTransferMinutes: number
   /** espera máxima num transbordo (evita sugerir esperas de horas ou de uma noite) */
   maxTransferWaitMinutes?: number
+  seasonalThemes?: SeasonalTheme[]
   notice?: string
 }
 

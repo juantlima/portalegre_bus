@@ -1,13 +1,14 @@
-import type { Network } from './network'
+import type { ISODate } from './dates'
+import { timetableOn, type Network } from './network'
 import type { Line, PatternData, StopId } from './types'
 
 /**
  * Existe alguma sequência de carreiras COM horas por paragem que ligue as duas paragens?
  * (ignora horas e dias — serve só para explicar porque o planeador não encontra nada)
  */
-export function canReach(net: Network, from: StopId, to: StopId): boolean {
+export function canReach(net: Network, from: StopId, to: StopId, date?: ISODate): boolean {
   const next = new Map<StopId, Set<StopId>>()
-  for (const line of net.lines)
+  for (const line of date ? timetableOn(net, date).lines : net.timetables.flatMap((t) => t.lines))
     for (const p of line.patterns)
       p.stops.forEach((s, i) => {
         const set = next.get(s.stop) ?? new Set()

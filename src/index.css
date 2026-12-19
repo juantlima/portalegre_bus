@@ -8,6 +8,8 @@
   --accent: #0b5cad;
   --accent-soft: #e3eefa;
   --accent-text: #ffffff;
+  --topbar-bg: var(--accent);
+  --topbar-text: var(--accent-text);
   --urgent: #b42318;
   --urgent-soft: #fde8e6;
   --warn-soft: #fff6e0;
@@ -93,8 +95,8 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--topbar-bg);
+  color: var(--topbar-text);
 }
 
 .topbar__brand {
@@ -118,8 +120,8 @@ button {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--accent-text);
-  color: var(--accent);
+  background: var(--topbar-text);
+  color: var(--topbar-bg);
   font-weight: 800;
 }
 
@@ -974,4 +976,200 @@ button {
 
 .untimed__time.is-next {
   outline: 2px solid var(--accent);
+}
+
+.segmented--stack {
+  flex-direction: column;
+}
+
+.segmented--stack button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.segmented__sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.line-row__off {
+  color: var(--urgent) !important;
+  font-size: 0.82rem !important;
+}
+
+.banner--period {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.banner--period p {
+  margin: 0;
+}
+
+.banner__link,
+.pdf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.banner__link svg,
+.pdf-link svg {
+  flex: none;
+}
+
+/* ---------- Tema de Natal (data-season="natal" no <html>, ver calendar.json → seasonalThemes) ---------- */
+
+:root[data-season='natal'] {
+  --accent: #17693a;
+  --accent-soft: #e3f3e8;
+  --accent-text: #ffffff;
+  --topbar-bg: #a3162b;
+  --topbar-text: #ffffff;
+  --gold: #d9a520;
+  --bg: #f6f4ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-season='natal'] {
+    --accent: #5cc985;
+    --accent-soft: #17301f;
+    --accent-text: #0f1419;
+    --topbar-bg: #5e0f1c;
+    --topbar-text: #ffffff;
+    --gold: #e8bd4a;
+    --bg: #0f1419;
+  }
+}
+
+/* neve a cair na barra do topo */
+[data-season='natal'] .topbar {
+  isolation: isolate;
+}
+
+[data-season='natal'] .topbar > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-season='natal'] .topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.85) 0 1.6px, transparent 2px),
+    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.6) 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, rgb(255 255 255 / 0.7) 0 1.4px, transparent 1.8px);
+  background-size:
+    90px 60px,
+    60px 44px,
+    120px 70px;
+  opacity: 0.55;
+  animation: snow 14s linear infinite;
+}
+
+@keyframes snow {
+  to {
+    background-position:
+      30px 60px,
+      -20px 44px,
+      40px 70px;
+  }
+}
+
+/* fio de luzes de Natal por baixo da barra do topo */
+[data-season='natal'] .topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--topbar-bg), var(--topbar-bg)),
+    radial-gradient(circle at 12px 8px, #ff4d5e 0 3.5px, transparent 4px),
+    radial-gradient(circle at 36px 8px, var(--gold) 0 3.5px, transparent 4px),
+    radial-gradient(circle at 60px 8px, #3ccf72 0 3.5px, transparent 4px),
+    radial-gradient(circle at 84px 8px, #4fa8ff 0 3.5px, transparent 4px);
+  background-size:
+    100% 2px,
+    96px 14px,
+    96px 14px,
+    96px 14px,
+    96px 14px;
+  background-repeat: no-repeat, repeat-x, repeat-x, repeat-x, repeat-x;
+  filter: drop-shadow(0 0 2px rgb(255 220 120 / 0.6));
+  animation: lights 3.2s steps(4) infinite;
+}
+
+@keyframes lights {
+  to {
+    background-position:
+      0 0,
+      96px 0,
+      96px 0,
+      96px 0,
+      96px 0;
+  }
+}
+
+[data-season='natal'] .topbar + .banner {
+  margin-top: 22px;
+}
+
+[data-season='natal'] .logo {
+  background: #ffffff;
+}
+
+.tree-icon__star {
+  fill: var(--gold, #d9a520);
+}
+
+.tree-icon__leaves {
+  fill: #17693a;
+}
+
+.tree-icon__trunk {
+  fill: #7a4a24;
+}
+
+.tree-icon__ball {
+  fill: #d3203a;
+}
+
+.tree-icon__ball--2 {
+  fill: var(--gold, #d9a520);
+}
+
+[data-season='natal'] .banner--period {
+  border: 1px solid var(--gold);
+  background:
+    linear-gradient(90deg, rgb(163 22 43 / 0.08), transparent 60%),
+    var(--surface);
+}
+
+[data-season='natal'] .banner--period p::before {
+  content: '🎄 ';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-season='natal'] .topbar::before,
+  [data-season='natal'] .topbar::after {
+    animation: none;
+  }
 }
